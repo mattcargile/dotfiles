@@ -3,6 +3,10 @@
         PSEdition = 'Desktop'
         Scope = 'AllUsers'
     }
+    'git-completion' = @{
+        PSEdition = 'Desktop'
+        Scope = 'AllUsers'
+    }
     AnyPackage = @{
         PSEdition = 'Desktop'
         Scope = 'AllUsers'
