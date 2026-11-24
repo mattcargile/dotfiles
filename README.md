@@ -46,7 +46,7 @@ Personal cross-platform ( with primary focus on _Windows_ ) configuration using 
 1. handle arrowing up in a long terminal prompt in neovim. It won't let me go up. i can only edit it with vi visual mode by typing v.
 1. is there a way to launch `gvpn` async to get the time left on vpn easily and fast. maybe some api.
 1. still want that neovim anywhere.
-1. handle the `carapace` completers more nicely for _*nix_ vs _windows_. `strings` is a windows feature and more default on _*nix_.
+1. handle the `carapace` completers more nicely for _nix_ vs _windows_. `strings` is a windows feature and more default on _nix_.
 1. work in `nuget` [package](https://www.nuget.org/packages/Microsoft.Windows.Console.ConPTY) for `alacritty` on windows to use modern _conpty_. simple fix is `cp ~\scoop\apps\wezterm-nightly\current\conpty.dll, ~\scoop\apps\wezterm-nightly\current\OpenConsole.exe ~\scoop\apps\alacritty\current\`
 1. get `rio` going with _sixel_ and _conpty_ for `nuget`.
 1. get `contour` going to with _sixel_ and _conpty_ ( it may already contain the `exe` and `dll` )
