@@ -45,21 +45,35 @@ end {
     $argCompFiles = [System.Collections.Generic.List[psobject]]@()
 
     #region carapace completers first.
-    if (Get-Command carapace -CommandType Application -ErrorAction Ignore) {
-        $env:CARAPACE_ENV = 0 # Don't add environment helper functions
-        $env:CARAPACE_EXCLUDES = 'ls,bat,rg,fd,gh,chezmoi,glow,bb,dotnet,winget,get-env,set-env,unset-env,ov,sudo,cp,ps,cat,rm,mv,mkdir,code,code-insiders,op,strings,zellij' # Exclude completions that conflict or already exist from software creator.
-        # Need to add this to the path before running script because there is logic in the script to add this to the process. Need to make the script more consistent
-        # carapace golang binary uses forward slashes to check for path
-        $carapaceCfgDir = $IsWindows ? "$env:APPDATA/carapace/bin" -replace '\\', '/' : "$env:HOME/.config/carapace/bin"
-        # Case sensitive on *nix systems and Windows is insensitive
-        $env:PATH += "$([System.IO.Path]::PathSeparator)$carapaceCfgDir"
-        $argCompFiles.Add( ( New-ArgCompleterObject -Script (carapace _carapace powershell | Out-String) -Comment 'Carapace Various Completions' ) )
-        Remove-Item Env:\CARAPACE_ENV, Env:\CARAPACE_EXCLUDES
-    }
+    # Disabling as it is too slow with its collection of commands on every completion init
+    # Keep in mind `envPath.toml` wants `%APPDATA%\carapace\bin`
+    # if (Get-Command carapace -CommandType Application -ErrorAction Ignore) {
+    #     # Don't add environment helper functions
+    #     $env:CARAPACE_ENV = 0
+    #     # Exclude completions that conflict, already exist from software creator, or are slow.
+    #     $env:CARAPACE_EXCLUDES = 'ls,bat,rg,fd,gh,chezmoi,glow,bb,dotnet,winget,get-env,set-env,unset-env,ov,sudo,cp,ps,cat,rm,mv,mkdir,code,code-insiders,op,strings,zellij,nvim,pwsh,powershell,docker,git'
+    #     # Need to add this to the path before running script because there is logic in the script to add this to the process. Need to make the script more consistent
+    #     # carapace golang binary uses forward slashes to check for path
+    #     $carapaceCfgDir = $IsWindows ? "$env:APPDATA/carapace/bin" -replace '\\', '/' : "$env:HOME/.config/carapace/bin"
+    #     # `PATH` env variable name is case sensitive on *nix systems and Windows is insensitive. Using _*nix_ casing.
+    #     $env:PATH += "$([System.IO.Path]::PathSeparator)$carapaceCfgDir"
+    #     $argCompFiles.Add( ( New-ArgCompleterObject -Script (carapace _carapace powershell | Out-String) -Comment 'Carapace Various Completions' ) )
+    #     Remove-Item Env:\CARAPACE_ENV, Env:\CARAPACE_EXCLUDES
+    # }
 
     #endregion
  
     #region Add custom made files and strings for processing
+    if (Get-Module -Name 'git-completion' -ListAvailable) {
+        $gitCompletion = {
+$env:GIT_COMPLETION_IGNORE_CASE = '1'
+Register-ArgumentCompleter -CommandName 'git', 'git.exe' -Native -ScriptBlock {
+    param($wordToComplete, $CommandAst, $CursorPosition)
+    Complete-Git -CommandAst $CommandAst -CursorPosition $CursorPosition
+}
+        }
+        $argCompFiles.Add( ( New-ArgCompleterObject -Script ($gitCompletion | Out-String) -Comment 'git Argument Completer' ) )
+    }
     if (Get-Command fd -CommandType Application -ErrorAction Ignore) {
         $argCompFiles.Add( ( New-ArgCompleterObject -Script (fd --gen-completions powershell | Out-String) -Comment 'fd PSReadline Argument Completer') )
     }
