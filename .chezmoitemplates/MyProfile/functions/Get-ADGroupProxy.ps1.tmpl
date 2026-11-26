@@ -91,6 +91,20 @@ function Get-ADGroupProxy {
                 $PSBoundParameters.Remove('DisplayName') | Out-Null
             }
 
+            $defaultProperties = [string[]]@(
+                'Description'
+                'DisplayName'
+                'whenCreated'
+                'whenChanged'
+            )
+
+            if ($PSBoundParameters.ContainsKey('Properties')) {
+                $PSBoundParameters['Properties'] += $defaultProperties
+            }
+            else {
+                $PSBoundParameters['Properties'] = $defaultProperties
+            }
+
             $wrappedCmd = $ExecutionContext.InvokeCommand.GetCommand('ActiveDirectory\Get-ADGroup', [System.Management.Automation.CommandTypes]::Cmdlet)
             $scriptCmd = { & $wrappedCmd @PSBoundParameters }
 

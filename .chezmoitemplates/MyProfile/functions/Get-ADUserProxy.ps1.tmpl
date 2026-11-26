@@ -178,6 +178,33 @@ function Get-ADUserProxy {
                 $PSBoundParameters.Remove('Unlocked') | Out-Null
             }
 
+            $defaultProperties = [string[]]@(
+                'Description'
+                'DisplayName'
+                'LockedOut'
+                'PasswordExpired'
+                'Office'
+                'Surname'
+                'Title'
+                'msDS-AllowedToDelegateTo'
+                'whenCreated'
+                'whenChanged'
+                # if .workOneDriveBusinessName {{- if .workOneDriveBusinessName }}
+                'extensionAttribute2'
+                'extensionAttribute4'
+                'extensionAttribute11'
+                'extensionAttribute12'
+                'EmployeeID'
+                # end {{- end }}
+            )
+
+            if ($PSBoundParameters.ContainsKey('Properties')) {
+                $PSBoundParameters['Properties'] += $defaultProperties
+            }
+            else {
+                $PSBoundParameters['Properties'] = $defaultProperties
+            }
+
             $wrappedCmd = $ExecutionContext.InvokeCommand.GetCommand('ActiveDirectory\Get-ADUser', [System.Management.Automation.CommandTypes]::Cmdlet)
             $scriptCmd = { & $wrappedCmd @PSBoundParameters }
 
