@@ -33,7 +33,8 @@
   lineEnding = {{ if eq .chezmoi.os "windows" }}"\r\n"{{ else }}"\n"{{ end }}
   isWindows = {{ eq .chezmoi.os "windows" }}
   fontFamily = {{ $fontFamily | quote }}
-  vCenterComputerName = {{ promptString "What is the primary vCenter Computer Name" "" | quote }}
-  workKeepassName = {{ promptString "What is the name of the employer KeePass" "" | quote }}
-  workOneDriveBusinessName = {{ promptString "What is the name of the commercial business for the OneDrive folder" "" | quote }}
+  msSqlMgmtInstance = {{ promptStringOnce . "msSqlMgmtInstance" "What is the SQL Server Instance hosting the Central Management Server" "" | quote }}
+  vCenterComputerName = {{ promptStringOnce . "vCenterComputerName" "What is the primary vCenter Computer Name" "" | quote }}
+  workKeepassName = {{ promptStringOnce . "workKeepassName" "What is the name of the employer KeePass" "" | quote }}
+  workOneDriveBusinessName = {{ promptStringOnce . "workOneDriveBusinessName" "What is the name of the commercial business for the OneDrive folder" "" | quote }}
 
