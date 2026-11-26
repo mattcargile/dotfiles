@@ -19,11 +19,18 @@ function Format-TableLast {
     }
 
     process {
+        $formatSplat = @{
+            Wrap = $true
+            AutoSize = $true
+        }
+        if ($Property) {
+            $formatSplat['Property'] = $Property
+        }
         if ($Pager) {
-            $global:__ | Format-Table -Property $Property -Wrap -AutoSize | Out-Paging
+            $global:__ | Format-Table @formatSplat | Out-Paging
         }
         else {
-            $global:__ | Format-Table -Property $Property -Wrap -AutoSize
+            $global:__ | Format-Table @formatSplat
         }
     }
 }
