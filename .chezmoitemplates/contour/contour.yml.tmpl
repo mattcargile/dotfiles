@@ -1,4 +1,3 @@
-# chezmoi:template:left-delimiter="{[" right-delimiter="]}"
 # Overrides the auto-detected platform plugin to be loaded.
 #
 # Possible (incomplete list of) values are:
@@ -44,12 +43,12 @@ renderer:
     tile_cache_count: 4000
 
 # Word delimiters when selecting word-wise.
-word_delimiters: " /\\()\"'-.,:;<>~!@#$%^&*+=[]{{}}~?|│"
+word_delimiters: {{ printf "%q" " /\\()\"'-.,:;<>~!@#$%^&*+=[]{{}}~?|│" }}
 
 # Word delimiters for second selection when selecting word-wise.
 # Setting allows you to set less strict boundaried between words, for example
 # if you want to select whole ip address during selection set delimieters to " " (space)
-extended_word_delimiters: " /\\()\"'-.,:;<>~!@#$%^&*+=[]{{}}~?|│"
+extended_word_delimiters: {{ printf "%q" " /\\()\"'-.,:;<>~!@#$%^&*+=[]{{}}~?|│" }}
 
 # How many recently used commands the command palette (OpenCommandPalette, bound to
 # Ctrl+Shift+P by default) pins above its alphabetical list.
@@ -548,7 +547,7 @@ profiles:
             regular:
                 # Font family defines the font family name, such as:
                 # ""Fira Code", "Courier New", or "monospace" (default).
-                family: MonoLisa Nerd Font
+                family: {{ .fontFamily }}
 
                 # Font weight can be one of:
                 #   thin, extra_light, light, demilight, book, normal,
@@ -710,7 +709,7 @@ profiles:
         # Example:
         # hint_patterns:
         #     - name: uuid
-        #       regex: '\b[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-[0-9a-fA-F]{{4}}-[0-9a-fA-F]{{4}}-[0-9a-fA-F]{{12}}\b'
+        #       regex: {{ printf "%s" "'\\b[0-9a-fA-F]{{8}}-[0-9a-fA-F]{{4}}-[0-9a-fA-F]{{4}}-[0-9a-fA-F]{{4}}-[0-9a-fA-F]{{12}}\\b'" }}
 
         # How many scrollback rows a HintMode action with `scope: Scrollback` scans at most.
         # Only that scope reads this; `scope: Visible` (the default) never leaves the viewport.

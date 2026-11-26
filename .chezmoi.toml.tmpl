@@ -1,3 +1,16 @@
+{{- $fontFamily := "monospace" -}}
+{{- if eq .chezmoi.os "windows" -}}
+  {{- /* The other option is using `EnumFontFamilesEx` in Win32 API */ -}}
+  {{- range $currentFont := ( list "MonoLisa" "MesloLGM" ) -}}
+    {{- $currentFontGlob := print "*" $currentFont "NerdFont*" -}}
+    {{- $currentSysFonts := glob ( joinPath ( env "WINDIR" ) "Fonts" $currentFontGlob ) -}}
+    {{- $currentUserFonts := glob ( joinPath ( env "LOCALAPPDATA" ) "Microsoft" "Windows" "Fonts" $currentFontGlob ) -}}
+    {{- if or $currentSysFonts $currentUserFonts -}}
+      {{- $fontFamily = print $currentFont " Nerd Font" -}}
+      {{- break -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
 [cd]
   command = "pwsh"
   args = ["-NoLogo"]
@@ -19,7 +32,7 @@
 [data]
   lineEnding = {{ if eq .chezmoi.os "windows" }}"\r\n"{{ else }}"\n"{{ end }}
   isWindows = {{ eq .chezmoi.os "windows" }}
-  msSqlMgmtInstance = {{ promptString "What is the SQL Server Instance hosting the Central Management Server" "" | quote }}
+  fontFamily = {{ $fontFamily | quote }}
   vCenterComputerName = {{ promptString "What is the primary vCenter Computer Name" "" | quote }}
   workKeepassName = {{ promptString "What is the name of the employer KeePass" "" | quote }}
   workOneDriveBusinessName = {{ promptString "What is the name of the commercial business for the OneDrive folder" "" | quote }}
