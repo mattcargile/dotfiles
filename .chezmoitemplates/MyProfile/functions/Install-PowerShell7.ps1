@@ -23,7 +23,15 @@ function Install-PowerShell7
         throw [InvalidOperationException]'Must run as admin.'
     }
 
-    $arch = [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture.ToString().ToLowerInvariant()
+    $archSb = { [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture }
+    $arch = & $archSb
+    # `PSReadline` around `2.0.0` has weird interplay with `mscorlib`. `ProcessArchitecture` is `$null` and missing
+    # Need to start a child process without loading `PSReadline` to get the architecture
+    if ($null -eq $arch) {
+        $currentProcessPath = ( Get-Process -Id $PID ).Path
+        $arch = & $currentProcessPath -NoProfile -NonInteractive -Command $archSb
+    }
+    $arch = $arch.ToString().ToLowerInvariant()
     $releasePath = "PowerShell-$Version-win-$arch.zip"
     $downloadUrl = "https://github.com/PowerShell/PowerShell/releases/download/v$Version/$releasePath"
     $tmpDir = Join-Path ([IO.Path]::GetTempPath()) ( [Guid]::NewGuid() )
