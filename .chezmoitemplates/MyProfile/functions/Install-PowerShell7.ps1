@@ -34,21 +34,20 @@ function Install-PowerShell7
     $arch = $arch.ToString().ToLowerInvariant()
     $releasePath = "PowerShell-$Version-win-$arch.zip"
     $downloadUrl = "https://github.com/PowerShell/PowerShell/releases/download/v$Version/$releasePath"
-    $tmpDir = Join-Path ([IO.Path]::GetTempPath()) ( [Guid]::NewGuid() )
+    $tmpDir = Join-Path ( [IO.Path]::GetTempPath() ) ( [Guid]::NewGuid() )
     $envKey = $null
 
     try
     {
-        $targetDir = Join-Path $env:ProgramFiles -ChildPath 'PowerShell' | Join-Path -ChildPath $Version
-        if (Test-Path -LiteralPath $targetDir)
-        {
+        $targetDir = Join-Path $env:ProgramFiles 'PowerShell' | Join-Path -ChildPath $Version
+        if (Test-Path -LiteralPath $targetDir) {
             Write-Host "PowerShell $Version is already present at '$targetDir'" -ForegroundColor Cyan
-        } else
-        {
+        }
+        else {
             Write-Host "Downloading PowerShell $Version to '$targetDir'" -ForegroundColor Cyan
 
             New-Item -Path $tmpDir -ItemType Directory | Out-Null
-            $downloadArchive = Join-Path $tmpDir, $releasePath
+            $downloadArchive = Join-Path $tmpDir $releasePath
             & {
                 $ProgressPreference = 'Ignore'
                 Invoke-WebRequest -UseBasicParsing -Uri $downloadUrl -OutFile $downloadArchive
