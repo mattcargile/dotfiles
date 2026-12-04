@@ -55,6 +55,7 @@ Personal cross-platform ( with primary focus on _Windows_ ) configuration using 
 1. create `if` template blocks for the bulk of the whole profile to keep a super minimal profile at the limits of what is possible. try to get around not being able to install certain terminal tools, etc. how minimal can it be?
 1. can `powershell` be used only if `pwsh` can't be put on the machine? minimal config.
 1. add `chelsea's live` , `lbbatonrouge`, _smoothie king_ , _super dome_, _river center theater_ and _river center arena_ to `gcmdy`
+1. add `scoop updhld` alias for `unhold` , `update`, `hold` pattern
 
 ## Road to Full Auto
 1. Core hard dep to get to prompt.
