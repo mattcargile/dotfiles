@@ -118,6 +118,16 @@ Register-ArgumentCompleter -CommandName 'git', 'git.exe' -Native -ScriptBlock {
     if (Get-Command docker -CommandType Application -ErrorAction Ignore) {
         $argCompFiles.Add( ( New-ArgCompleterObject -Script (docker completion powershell | Out-String) -Comment 'docker Completions' ) ) 
     }
+    if (Get-Command uv -CommandType Application -ErrorAction Ignore) {
+        $argCompFiles.Add( ( New-ArgCompleterObject -Script (uv generate-shell-completion powershell | Out-String) -Comment 'uv Python Completions' ) ) 
+    }
+    if (Get-Command snow -CommandType Application -ErrorAction Ignore) {
+        # Completion is non-standard and includes an `ipmo` of psrl and psrl set option which is first two lines.
+        # Also completion doesn't include `snow.exe` in the register command
+        # Completions derived from current running shell as well
+        # Consider writing hard coded custom one and maybe comparing later?
+        $argCompFiles.Add( ( New-ArgCompleterObject -Script (snow --show-completion | Select-Object -Skip 2 | Out-String) -Comment 'snow Snowflake Completions' ) ) 
+    }
     if (Get-Command dotnet -CommandType Application -ErrorAction Ignore) {
         $env:DOTNET_NOLOGO = 'true' # Avoid welcome message on first run. Confusing output from chezmoi
         # `dotnet` command can exist from an install of the runtime without the sdk and `completions` sub command doesn't exist
