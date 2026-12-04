@@ -181,7 +181,7 @@ end {
         Name = $gcpBaseTypeName
         GroupByProperty = 'Set'
         GroupAction = $grpSetCtrlName
-        Width = 2, 1, 1, 14, 25, 40
+        Width = 2, 1, 1, 14, 60, 40, 60
         AlignProperty = @{ '#' = 'Right' }
         Property = '#', 'M', 'D', 'ValueFrom', 'Type', 'Name', 'Attributes'
         VirtualProperty = @{
