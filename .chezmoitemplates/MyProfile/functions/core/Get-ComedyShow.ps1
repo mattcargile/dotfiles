@@ -346,23 +346,22 @@ function Get-ComedyShow {
                 }
                 @{
                     Name = 'StartDate'
-                    Expression = { $_.datetime_local }
+                    Expression = { $_.startDate }
                 }
                 @{
                     Name = 'Location'
-                    Expression = { 'The Fillmore'}
+                    Expression = { $_.location.name }
                 }
             )
         }
-        # Embedding `Write-Output` to force inner array to enumerate
-        ConvertFrom-HtmlRscPayload -Url 'https://www.thefillmorenola.com/shows' |
-            Where-Object -FilterScript { $_.Kind -eq 'Model' -and $_.Json -match 'Comedy' } |
-            ForEach-Object -MemberName Json |
-            ConvertFrom-Json |
-            Write-Output |
-            ForEach-Object -MemberName data |
-            Where-Object genre -EQ 'Comedy' |
-            Select-Object @filmoreSelSplat
+        # Filmore uses Vercel Security Check and initial `Invoke-RestMethod` returns `js` with a browser check
+        # Consider filtering on `Type` like other sites once a Comedy event shows up. Use `-Type` on `ConvertFrom-HtmlJsonLd'`
+        Invoke-HtmlRendering -Url 'https://www.thefillmorenola.com/shows' -LoadState DomContentLoaded -ErrorAction Stop |
+            ConvertFrom-HtmlJsonLd -ErrorAction Stop |
+            ForEach-Object -MemberName RawJson |
+            ConvertFrom-Json -ErrorAction Stop |
+            Where-Object '@type' -ne 'MusicEvent' |
+            Select-Object @filmoreSelSplat -ErrorAction Stop
     }
 }
 
