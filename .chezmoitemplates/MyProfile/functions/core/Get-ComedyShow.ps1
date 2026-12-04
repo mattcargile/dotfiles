@@ -170,9 +170,11 @@ function Get-ComedyShow {
                     }
                 }
                 @{
-                    Name = 'EventHtmlObject'
+                    Name = 'EventDetailHtmlObject'
                     Expression = {
                         $currentEvtDtlUri = $_ | Select-HtmlNode -Tag a | Select-HtmlAttributeValue -AttributeName 'href' -DefaultValue '<EMPTY>' 
+                        # Rest method calls fail if running too fast
+                        Start-Sleep -Milliseconds 100
                         Invoke-RestMethod -Uri $currentEvtDtlUri | PSParseHTML\ConvertFrom-HTML
                     }
                 }
@@ -180,12 +182,16 @@ function Get-ComedyShow {
         }
         $joySelSplat = @{
             Property = @(
-                'Name'
+                @{
+                    Name = 'Name'
+                    # Below relies on `-PipeVariable` in main `Invoke-RestMethod` call chain
+                    Expression = { $currentMainItem.Name }
+                }
                 @{
                     Name = 'StartDate'
                     Expression = {
                         # Format is _hopefully_ `dddd MMMM dd` or 'Friday February 19'
-                        $currentEvtDateInnerText = $_.EventHtmlObject |
+                        $currentEvtDateInnerText = $_ |
                             Select-HtmlNode -Tag span -AttributeName 'class' -AttributeValue 'tw-event-date' |
                             Select-HtmlInnerText -DeEntitize
                         [int]$currentYear = Get-Date -Format 'yyyy'
@@ -203,7 +209,7 @@ function Get-ComedyShow {
                         if ($isParsedCurrentEvtDateNextYear -and $outCurrentEvtDateNextYear -ge $currentDateZeroTime) {
                             $currentEvtDate = $outCurrentEvtDateNextYear
                         }
-                        $currentEvtTimeString = $_.EventHtmlObject |
+                        $currentEvtTimeString = $_ |
                             Select-HtmlNode -Tag span -AttributeName 'class' -AttributeValue 'tw-event-time' |
                             Select-HtmlInnerText -DeEntitize
                         if ($currentEvtTimeString -match '[0-9]{1,2}:[0-9]{2}\s?([pP]|[aA])[mM]') {
@@ -223,14 +229,16 @@ function Get-ComedyShow {
         Invoke-RestMethod -Uri https://thejoytheater.com/shows/ |
             PSParseHTML\ConvertFrom-HTML |
             Select-HtmlNode -Tag div -AttributeName 'class' -AttributeValue 'seven columns' |
-            Select-Object @joyInterSelSplat |
-            Where-Object Name -notmatch 'bingo loco' |
+            Select-Object @joyInterSelSplat -PipelineVariable 'currentMainItem' |
+            ForEach-Object -MemberName 'EventDetailHtmlObject' |
+            Where-Object { $currentMainItem.Name -notmatch 'bingo loco' } |
             Where-Object {
-                $_.EventHtmlObject |
+                $_ |
                     Select-HtmlNode -Tag p -AttributeName 'class' -AttributeValue 'tw-description-info' |
                     Select-HtmlInnerText -DeEntitize |
                     Where-Object { $_ -match 'comedy|comic|comedian|comedienne' }
             } |
+            Select-HtmlNode -Tag 'ul' -AttributeName 'class' -AttributeValue 'tw-date-time' |
             Select-Object @joySelSplat
 
         # civicnola.com has some of fingerprinting related to TLS state. Upping to HTTP/2 "fixes" the initial error.
