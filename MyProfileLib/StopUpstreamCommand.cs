@@ -10,6 +10,7 @@ namespace MyProfileLib;
 [Cmdlet(VerbsLifecycle.Stop, "UpstreamCommand")]
 public class StopUpstreamCommand : PSCmdlet
 {
+    private static readonly string s_commandName = new CommandMetadata(typeof(StopUpstreamCommand)).Name;
     private static readonly Func<PSCmdlet, Exception> s_creator;
 
     static StopUpstreamCommand()
@@ -44,11 +45,11 @@ public class StopUpstreamCommand : PSCmdlet
     [Hidden, EditorBrowsable(EditorBrowsableState.Never)]
     public static void Stop(PSCmdlet cmdlet)
     {
-        var command = new CmdletInfo("Stop-UpstreamCommand", typeof(StopUpstreamCommand));
+        var command = new CmdletInfo(s_commandName, typeof(StopUpstreamCommand));
         ScriptBlock.Create("param($command, $exception) & $command $exception")
             .GetSteppablePipeline(
                 CommandOrigin.Internal,
-                new object[] { command, s_creator(cmdlet) } )
+                [ command, s_creator(cmdlet) ] )
             .Begin(false);
     }
 
