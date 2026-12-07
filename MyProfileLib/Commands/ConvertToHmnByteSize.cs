@@ -21,5 +21,4 @@ public class ConvertToHmnByteSize : PSCmdlet
         Debug.Assert(Format is not null);
         WriteObject(Size.Bytes().Humanize(Format));
     }
-    
 }

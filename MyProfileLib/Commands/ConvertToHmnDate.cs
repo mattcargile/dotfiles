@@ -15,5 +15,4 @@ public class ConvertToHmnDate : PSCmdlet
     {
         WriteObject(Datetime.Humanize());
     }
-    
 }
