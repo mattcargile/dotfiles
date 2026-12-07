@@ -56,6 +56,7 @@ Personal cross-platform ( with primary focus on _Windows_ ) configuration using 
 1. can `powershell` be used only if `pwsh` can't be put on the machine? minimal config.
 1. add `chelsea's live` , `lbbatonrouge`, _smoothie king_ , _super dome_, _river center theater_ and _river center arena_ to `gcmdy`
 1. add `scoop updhld` alias for `unhold` , `update`, `hold` pattern
+1. using `more` in pager if `less` is not found, etc
 
 ## Road to Full Auto
 1. Core hard dep to get to prompt.
