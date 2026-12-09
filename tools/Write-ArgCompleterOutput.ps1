@@ -122,11 +122,14 @@ Register-ArgumentCompleter -CommandName 'git', 'git.exe' -Native -ScriptBlock {
         $argCompFiles.Add( ( New-ArgCompleterObject -Script (uv generate-shell-completion powershell | Out-String) -Comment 'uv Python Completions' ) ) 
     }
     if (Get-Command snow -CommandType Application -ErrorAction Ignore) {
+        # `snow` outputs noisy notification to stdOut/stdErr
+        $env:SNOWFLAKE_CLI_IGNORE_NEW_VERSION_WARNING = $true
         # Completion is non-standard and includes an `ipmo` of psrl and psrl set option which is first two lines.
         # Also completion doesn't include `snow.exe` in the register command
         # Completions derived from current running shell as well
         # Consider writing hard coded custom one and maybe comparing later?
         $argCompFiles.Add( ( New-ArgCompleterObject -Script (snow --show-completion | Select-Object -Skip 2 | Out-String) -Comment 'snow Snowflake Completions' ) ) 
+        Remove-Item -Path Env:\SNOWFLAKE_CLI_IGNORE_NEW_VERSION_WARNING
     }
     if (Get-Command dotnet -CommandType Application -ErrorAction Ignore) {
         $env:DOTNET_NOLOGO = 'true' # Avoid welcome message on first run. Confusing output from chezmoi
