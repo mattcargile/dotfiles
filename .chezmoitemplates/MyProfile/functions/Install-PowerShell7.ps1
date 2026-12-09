@@ -13,7 +13,6 @@ function Install-PowerShell7
         $Force
     )
 
-    $ErrorActionPreference = 'Stop'
     if ( $IsLinux -or $IsMacOS ) {
         throw [NotSupportedException]'Non-Windows not supported.'
     }
@@ -37,8 +36,7 @@ function Install-PowerShell7
     $tmpDir = Join-Path ( [IO.Path]::GetTempPath() ) ( [Guid]::NewGuid() )
     $envKey = $null
 
-    try
-    {
+    try {
         $targetDir = Join-Path $env:ProgramFiles 'PowerShell' | Join-Path -ChildPath $Version
         if (Test-Path -LiteralPath $targetDir) {
             Write-Host "PowerShell $Version is already present at '$targetDir'" -ForegroundColor Cyan
@@ -46,14 +44,14 @@ function Install-PowerShell7
         else {
             Write-Host "Downloading PowerShell $Version to '$targetDir'" -ForegroundColor Cyan
 
-            New-Item -Path $tmpDir -ItemType Directory | Out-Null
+            New-Item -Path $tmpDir -ItemType Directory -ErrorAction Stop | Out-Null
             $downloadArchive = Join-Path $tmpDir $releasePath
             & {
                 $ProgressPreference = 'Ignore'
-                Invoke-WebRequest -UseBasicParsing -Uri $downloadUrl -OutFile $downloadArchive
+                Invoke-WebRequest -UseBasicParsing -Uri $downloadUrl -OutFile $downloadArchive -ErrorAction Stop
 
-                New-Item -Path $targetDir -ItemType Directory | Out-Null
-                Expand-Archive -LiteralPath $downloadArchive -DestinationPath $targetDir
+                New-Item -Path $targetDir -ItemType Directory -ErrorAction Stop | Out-Null
+                Expand-Archive -LiteralPath $downloadArchive -DestinationPath $targetDir -ErrorAction Stop
             }
         }
 
@@ -65,38 +63,38 @@ function Install-PowerShell7
             # In `powershell.exe` `.Target` is a collection
             if ($null -eq $linkDetails.Target -or $linkDetails.Target.Count -eq 0) {
                 if ($Force -or $PSCmdlet.ShouldProcess($linkSource, "Remove existing PowerShell install")) {
+                    # TODO: Check for running `pwsh.exe` or maybe the files in the directory being locked before hand. On first install with the linking, need to use `powershell.exe`
                     Write-Host "Removing existing PowerShell 7 install at '$linkSource'" -ForegroundColor Cyan
-                    Remove-Item -LiteralPath $linkDetails -Force -Recurse
+                    Remove-Item -LiteralPath $linkDetails -Force -Recurse -ErrorAction Stop
                     $createLink = $true
                 }
                 else {
-                    Write-Warning "Failed to change existing PowerShell 7 target to new version"
+                    Write-Warning 'Failed to change existing PowerShell 7 target to new version. It is required to removed the previous install.'
+                    return
                 }
             }
             elseif ($linkDetails.Target -ne $Version) {
                 Write-Host "Removing existing symlink '$linkSource' -> '$($linkDetails.Target)'" -ForegroundColor Cyan
-                [IO.Directory]::Delete($linkSource)
+                # 5.1 has a bug in `Remove-Item` for symbolic links
+                $linkDetails.Delete()
                 $createLink = $true
             }
         }
 
-        if ($createLink)
-        {
+        if ($createLink) {
             Write-Host "Setting up symlink '$linkSource' -> $Version" -ForegroundColor Cyan
-            if ($PSVersionTable.PSVersion -lt '6.0')
-            {
+            if ($PSVersionTable.PSVersion -lt '6.0') {
                 # WinPS cannot set a relative symlink target, it tries to resolve
                 # it from the current location when we want the actual symlink to
                 # be relative.
                 $mklinkCmd = 'mklink /D "{0}" {1}' -f $linkSource, $Version
                 $res = cmd.exe /c $mklinkCmd 2>&1 | ForEach-Object ToString
-                if ($LASTEXITCODE)
-                {
+                if ($LASTEXITCODE) {
                     throw "Failed to create relative symbolic link`n$res"
                 }
-            } else
-            {
-                New-Item -Path $linkSource -ItemType SymbolicLink -Target $Version | Out-Null
+            }
+            else {
+                New-Item -Path $linkSource -ItemType SymbolicLink -Target $Version -ErrorAction Stop | Out-Null
             }
         }
 
@@ -118,8 +116,7 @@ function Install-PowerShell7
             $updateValue = $true
         }
 
-        if ($updateValue)
-        {
+        if ($updateValue) {
             Write-Host "Updating PATH to include '$newValue'" -ForegroundColor Cyan
             $envKey.SetValue(
                 'PATH',
@@ -132,6 +129,10 @@ function Install-PowerShell7
         #   Enable-PSRemoting and copying plugin
         #   Register for WU (may not be possible without MSI though)
         #   Disable telemtetry or other startup env vars
+    }
+    catch {
+        Write-Error -ErrorRecord $_
+        return
     }
     finally {
         if ($envKey) {
